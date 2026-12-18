@@ -224,7 +224,9 @@ function afficherAcces(ids) {
   document.body.classList.toggle("verrouille", enLigne && session === null);
   [...ids, "sauvegarde"].forEach((id) => (el(id).hidden = !peutModifier()));
   el("connexion").hidden = !enLigne || session !== null;
-  el("deconnexion").hidden = session === null;
+  el("deconnexion").hidden = session === null || !charge;
+  // Les membres entrés par le lien n'ont pas à se déconnecter : le bouton sert au responsable pour prendre la main
+  el("deconnexion").textContent = responsable ? "Se déconnecter" : "Accès responsable";
 }
 
 el("exporter").addEventListener("click", () => {
@@ -270,6 +272,7 @@ el("connexion").addEventListener("submit", async (evenement) => {
 });
 
 el("deconnexion").addEventListener("click", async () => {
+  if (!responsable && !confirm("Réservé au responsable de la guilde. Si vous continuez, il faudra rouvrir le lien de la guilde pour revoir les données. Continuer ?")) return;
   await envois;
   if (session) {
     // keepalive : la demande part même si la page se recharge
