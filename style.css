@@ -311,6 +311,12 @@ nav a.actif {
   opacity: 1;
 }
 
+#note-mois {
+  margin-bottom: 1rem;
+  color: #f7b733;
+  font-weight: 600;
+}
+
 .barre-actions {
   display: flex;
   flex-wrap: wrap;
@@ -344,17 +350,6 @@ nav a.actif {
   .barre-actions button {
     flex: 1 1 auto;
   }
-}
-
-.choix-mois {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.choix-mois strong {
-  min-width: 9.5rem;
-  text-align: center;
 }
 
 .paiement {
@@ -775,15 +770,8 @@ body::before {
 }
 
 .banniere-chambre .resume dd::first-letter,
-.nom-seance::first-letter,
 .dates strong::first-letter {
   text-transform: uppercase;
-}
-
-.choix-mois .nom-seance {
-  display: inline-block;
-  min-width: 16.5rem;
-  font-size: 1.125rem;
 }
 
 .categorie h2 {
@@ -877,70 +865,6 @@ body::before {
 
 .etat.absent {
   color: #ff7a84;
-}
-
-/* Stratégie */
-.strategie ul {
-  max-width: 46rem;
-  margin: 0.5rem 0 0;
-  padding-left: 1.25rem;
-  list-style: disc;
-}
-
-.strategie li {
-  margin-top: 0.375rem;
-}
-
-.strategie h3 {
-  margin-top: 2rem;
-}
-
-.strategie h4 {
-  margin: 1.25rem 0 0;
-  font-size: 1.0625rem;
-}
-
-.phases {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-  max-width: 46rem;
-  margin: 1.25rem 0 0;
-}
-
-.phases div {
-  flex: 1 1 12rem;
-  padding: 0.75rem 1rem;
-  border-radius: 6px;
-  background: var(--bloc);
-}
-
-.phases dt {
-  font-weight: 700;
-}
-
-.phases dd {
-  margin: 0.25rem 0 0;
-}
-
-.phase-jaune dt {
-  color: #ffd24a;
-}
-
-.phase-verte dt {
-  color: #62d896;
-}
-
-.phase-violette dt {
-  color: #c79bff;
-}
-
-.strategie .tableau table th,
-.strategie .tableau table td {
-  max-width: none;
-  padding-inline: 0.625rem;
-  overflow: visible;
-  white-space: normal;
 }
 
 /* Map de la chambre */
@@ -1093,25 +1017,6 @@ body::before {
   font-size: 0.9375rem;
 }
 
-.stock {
-  max-width: 32rem;
-}
-
-.stock li,
-.historique li {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.25rem 1rem;
-  padding: 0.625rem 0;
-  border-bottom: 1px solid var(--ligne);
-}
-
-#objet-quantite {
-  width: 7rem;
-}
-
 .regles {
   max-width: 44rem;
   white-space: pre-wrap;
@@ -1200,6 +1105,54 @@ body::before {
   }
 }
 
+/* Compte à rebours de la prochaine chambre : de vert (loin) à rouge (imminent) */
+[data-niveau="0"] { --urgence: #3ecf74; }
+[data-niveau="1"] { --urgence: #d3d03c; }
+[data-niveau="2"] { --urgence: #f7b733; }
+[data-niveau="3"] { --urgence: #ff8430; }
+[data-niveau="4"] { --urgence: #ff6a3d; }
+[data-niveau="5"] { --urgence: var(--rouge-vif); }
+
+.banniere .rebours {
+  gap: 1rem 2.5rem;
+  width: fit-content;
+  padding: 1.125rem 1.5rem;
+  border: 2px solid var(--urgence);
+  border-radius: 8px;
+  background: rgb(7 11 22 / 0.8);
+}
+
+.rebours #delai {
+  color: var(--urgence);
+  font-size: 2.25rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.alerte-chambre {
+  width: fit-content;
+  margin-top: 1rem;
+  padding: 0.75rem 1.25rem;
+  border-left: 5px solid var(--urgence);
+  border-radius: 4px;
+  background: var(--bloc);
+  font-size: 1.125rem;
+  font-weight: 700;
+}
+
+.alerte-chambre[data-niveau="5"] {
+  background: var(--rouge);
+  color: #fff;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .rebours[data-niveau="5"] {
+    animation: urgence 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes urgence {
+  50% { box-shadow: 0 0 1.75rem rgb(255 67 80 / 0.75); }
+}
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;

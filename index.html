@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icone-180.png">
   <meta name="apple-mobile-web-app-title" content="NBH">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body class="verrouille">
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -70,11 +70,14 @@
         <option value="persos">Trier par nombre de persos</option>
         <option value="paiement">En attente d'abord</option>
       </select>
+      <button type="button" id="voir-mois" hidden></button>
       <div class="barre-actions">
         <button type="button" id="importer-discord">Importer depuis Discord</button>
         <button class="principal" type="button" id="ajouter">Ajouter un joueur</button>
       </div>
     </div>
+
+    <p id="note-mois" role="status" hidden></p>
 
     <div class="tableau tableau-guildes" id="tableau" tabindex="0" role="region" aria-label="Personnages par joueur et par guilde">
       <table>
@@ -99,6 +102,7 @@
         <input id="fiche-nom" type="text" maxlength="40" autocomplete="off" required>
         <div id="fiche-guildes"></div>
         <label class="paiement fiche-tank"><input id="fiche-tank" type="checkbox"> Tank de la chambre (7 personnages dans NewBornHorizon)</label>
+        <label class="paiement fiche-tank"><input id="fiche-staff" type="checkbox"> Staff (pseudo en rouge)</label>
         <p id="fiche-aide">Séparez les personnages par / ou , ou ; (6 au maximum par guilde).</p>
         <p class="alerte" id="fiche-erreur" role="alert"></p>
         <div class="fiche-actions">
@@ -130,11 +134,11 @@
     <p>&copy; 2026 Woozeyy Corp</p>
   </footer>
 
-  <script src="airborn-config.js?v=21"></script>
-  <script src="commun.js?v=21"></script>
-  <script src="stockage.js?v=21"></script>
-  <script src="guildes.js?v=21"></script>
-  <script src="import-discord.js?v=21"></script>
-  <script src="appli.js?v=21"></script>
+  <script src="airborn-config.js?v=22"></script>
+  <script src="commun.js?v=22"></script>
+  <script src="stockage.js?v=22"></script>
+  <script src="guildes.js?v=22"></script>
+  <script src="import-discord.js?v=22"></script>
+  <script src="appli.js?v=22"></script>
 </body>
 </html>

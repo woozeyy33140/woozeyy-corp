@@ -2,9 +2,9 @@
 // Chaque page (guildes.js, chambre.js) définit : CLE, LIGNE, donnees, verifier() et afficher(), puis appelle demarrer().
 const el = (id) => document.getElementById(id);
 
-// Staff (pseudos en rouge) et stratégie : gardés dans Supabase, ligne 3, pour ne pas être lisibles dans le code
-let prive = {};
-const estStaff = (nom) => (Array.isArray(prive.staff) ? prive.staff : []).some((s) => s.toLowerCase() === nom.toLowerCase());
+// Staff : pseudos en rouge. Se coche dans la fiche du joueur.
+let listeJoueurs = () => []; // chaque page y met sa liste
+const estStaff = (nom) => listeJoueurs().some((j) => j.staff === true && j.nom.toLowerCase() === nom.toLowerCase());
 
 function marquerStaff(cellule, nom) {
   if (!estStaff(nom)) return;
@@ -131,10 +131,8 @@ async function appelerConnecte(chemin, options = {}) {
 }
 
 async function charger() {
-  const recues = await appelerConnecte("/rest/v1/suivi?id=in.(" + LIGNE + ",3)&select=id,donnees,version", { cache: "no-store" });
-  const lignes = recues.filter((l) => l.id === LIGNE);
+  const lignes = await appelerConnecte("/rest/v1/suivi?id=eq." + LIGNE + "&select=donnees,version", { cache: "no-store" });
   if (!lignes.length) throw new Error("données absentes");
-  prive = (recues.find((l) => l.id === 3) || { donnees: {} }).donnees;
   // Supabase indique si ce compte est celui du responsable. Sans réponse, la page reste en lecture seule.
   responsable = await appelerConnecte("/rest/v1/rpc/est_responsable", { method: "POST", body: "{}" }).then((r) => r === true, () => false);
   // Une ligne encore vide ({}) garde les données de départ de la page
@@ -170,7 +168,7 @@ const enSaisie = () => {
   const regles = el("regles-texte");
   return Boolean(
     document.querySelector("dialog[open]") ||
-    (document.activeElement && document.activeElement.matches("input:not([type=checkbox], #recherche), select:not(#filtre, #tri), textarea")) ||
+    (document.activeElement && document.activeElement.matches("input:not([type=checkbox], #recherche), select:not(#filtre, #tri, #seance), textarea")) ||
     (regles && regles.value.trim() !== donnees.regles)
   );
 };

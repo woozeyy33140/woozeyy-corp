@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icone-180.png">
   <meta name="apple-mobile-web-app-title" content="NBH">
-  <link rel="stylesheet" href="style.css?v=21">
+  <link rel="stylesheet" href="style.css?v=22">
 </head>
 <body class="verrouille">
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -31,10 +31,11 @@
       <div>
         <h1>Chambre de Guilde</h1>
         <p class="suivi-intro">Tous les mercredis et dimanches à 21 h. Retrouvez ici la composition et l'organisation de chaque soirée.</p>
-        <dl class="resume">
+        <dl class="resume rebours" id="rebours">
           <div><dt>Prochaine chambre</dt><dd id="prochaine"></dd></div>
           <div><dt>Commence</dt><dd id="delai"></dd></div>
         </dl>
+        <p class="alerte-chambre" id="alerte-chambre" role="status" hidden></p>
       </div>
     </div>
 
@@ -53,19 +54,16 @@
     <p id="message" role="status"></p>
 
     <div class="reglages">
-      <div class="choix-mois" role="group" aria-label="Soirée affichée">
-        <button type="button" id="seance-moins" aria-label="Soirée précédente">&larr;</button>
-        <strong class="nom-seance" id="seance" aria-live="polite"></strong>
-        <button type="button" id="seance-plus" aria-label="Soirée suivante">&rarr;</button>
+      <div>
+        <label for="seance">Date de la chambre</label>
+        <select id="seance" autocomplete="off"></select>
       </div>
     </div>
     <div class="filtres" id="categories" role="group" aria-label="Catégorie affichée">
       <button type="button" data-categorie="composition">Composition</button>
       <button type="button" data-categorie="map">Map</button>
-      <button type="button" data-categorie="strategie">Stratégie</button>
       <button type="button" data-categorie="joueurs">Joueurs et présences</button>
       <button type="button" data-categorie="planning">Planning</button>
-      <button type="button" data-categorie="objets">Objets et dépôts</button>
       <button type="button" data-categorie="infos">Infos et règles</button>
     </div>
 
@@ -106,9 +104,6 @@
       </div>
     </section>
 
-    <section class="categorie strategie" id="strategie" aria-label="Strategie">
-    </section>
-
     <section class="categorie" id="joueurs" aria-labelledby="titre-joueurs">
       <h2 id="titre-joueurs">Joueurs et présences</h2>
       <p class="note" id="bilan-presences"></p>
@@ -124,34 +119,6 @@
       <h2 id="titre-planning">Planning</h2>
       <p class="note">Choisissez une soirée pour voir sa composition.</p>
       <ul class="dates" id="dates"></ul>
-    </section>
-
-    <section class="categorie" id="objets" aria-labelledby="titre-objets">
-      <h2 id="titre-objets">Objets et dépôts</h2>
-      <form class="reglages" id="ajout-objet">
-        <div>
-          <label for="objet-nom">Objet</label>
-          <input id="objet-nom" type="text" maxlength="60" list="objets-connus" autocomplete="off" required>
-          <datalist id="objets-connus"></datalist>
-        </div>
-        <div>
-          <label for="objet-quantite">Quantité</label>
-          <input id="objet-quantite" type="number" min="1" step="1" value="1" required>
-        </div>
-        <div>
-          <label for="objet-joueur">Joueur</label>
-          <select id="objet-joueur"></select>
-        </div>
-        <div>
-          <label for="objet-type">Action</label>
-          <select id="objet-type"><option value="depot">Dépôt</option><option value="retrait">Retrait</option></select>
-        </div>
-        <button class="principal" type="submit">Enregistrer</button>
-      </form>
-      <h3>En stock</h3>
-      <ul class="stock" id="stock"></ul>
-      <h3>Historique</h3>
-      <ul class="historique" id="historique"></ul>
     </section>
 
     <section class="categorie" id="infos" aria-labelledby="titre-infos">
@@ -176,10 +143,10 @@
     <p>&copy; 2026 Woozeyy Corp</p>
   </footer>
 
-  <script src="airborn-config.js?v=21"></script>
-  <script src="commun.js?v=21"></script>
-  <script src="stockage.js?v=21"></script>
-  <script src="chambre.js?v=21"></script>
-  <script src="appli.js?v=21"></script>
+  <script src="airborn-config.js?v=22"></script>
+  <script src="commun.js?v=22"></script>
+  <script src="stockage.js?v=22"></script>
+  <script src="chambre.js?v=22"></script>
+  <script src="appli.js?v=22"></script>
 </body>
 </html>

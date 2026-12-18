@@ -75,14 +75,56 @@ function prochaineSeance(maintenant = new Date()) {
   return JOURS.includes(d.getDay()) && maintenant.getHours() < HEURE_FIN ? d : decaler(d, 1);
 }
 
-function delai(date, maintenant = new Date()) {
-  if (maintenant >= date) return "En cours";
-  const minuit = (d) => new Date(d.getFullYear(), d.getMonth(), d.getDate());
-  const jours = Math.round((minuit(date) - minuit(maintenant)) / 86400000);
-  return jours === 0 ? "Ce soir à 21 h" : jours === 1 ? "Demain à 21 h" : "Dans " + jours + " jours";
+// Compte à rebours : plus la chambre approche, plus le niveau monte (0 vert, 5 rouge clignotant)
+function rebours(date, maintenant = new Date()) {
+  const minutes = Math.ceil((date - maintenant) / 60000);
+  if (minutes <= 0) return { niveau: 5, delai: "En cours", alerte: "🔴 La chambre a commencé ! Rejoignez la guilde." };
+  const j = Math.floor(minutes / 1440);
+  const h = Math.floor((minutes % 1440) / 60);
+  const m = minutes % 60;
+  const delai = "Dans " + (j ? j + " j " + h + " h" : h ? h + " h " + String(m).padStart(2, "0") : m + " min");
+  if (minutes <= 60) return { niveau: 5, delai, alerte: "🚨 La chambre commence dans " + minutes + " min ! Connectez-vous." };
+  if (minutes <= 180) return { niveau: 4, delai, alerte: "⚠️ La chambre commence bientôt, à " + HEURE + " h. Préparez vos personnages." };
+  if (cleDate(date) === cleDate(maintenant)) return { niveau: 3, delai, alerte: "⏰ Chambre ce soir à " + HEURE + " h !" };
+  const demain = new Date(maintenant.getFullYear(), maintenant.getMonth(), maintenant.getDate() + 1);
+  if (cleDate(date) === cleDate(demain)) return { niveau: 2, delai, alerte: "📅 Chambre demain à " + HEURE + " h." };
+  return { niveau: j < 2 ? 1 : 0, delai, alerte: "" };
 }
 
-let seance = prochaineSeance();
+let prochaine = prochaineSeance();
+let seance = prochaine;
+
+function afficherRebours() {
+  const { niveau, delai, alerte } = rebours(prochaine);
+  el("prochaine").textContent = nomDate(prochaine) + ", " + HEURE + " h";
+  el("delai").textContent = delai;
+  el("rebours").dataset.niveau = niveau;
+  el("alerte-chambre").dataset.niveau = niveau;
+  el("alerte-chambre").hidden = !alerte;
+  if (el("alerte-chambre").textContent !== alerte) el("alerte-chambre").textContent = alerte;
+}
+
+// Menu des dates : les 8 prochaines soirées, puis celles déjà remplies
+const dateDe = (cle) => { const [a, m, j] = cle.split("-").map(Number); return new Date(a, m - 1, j, HEURE); };
+function prochainesDates() {
+  const dates = [prochaine];
+  while (dates.length < 8) dates.push(decaler(dates[dates.length - 1], 1));
+  return dates;
+}
+function afficherDates() {
+  const debut = cleDate(prochaine);
+  const passees = new Set(Object.keys(donnees.seances).filter((c) => c < debut));
+  if (cleDate(seance) < debut) passees.add(cleDate(seance));
+  const groupe = (nom, dates) => {
+    const g = document.createElement("optgroup");
+    g.label = nom;
+    g.append(...dates.map((d) => new Option(nomDate(d).replace(/^./, (c) => c.toUpperCase()) + (cleDate(d) === debut ? " (prochaine)" : ""), cleDate(d))));
+    return g;
+  };
+  const anciennes = [...passees].sort().reverse().map(dateDe);
+  el("seance").replaceChildren(groupe("À venir", prochainesDates()), ...(anciennes.length ? [groupe("Passées", anciennes)] : []));
+  el("seance").value = cleDate(seance);
+}
 
 /* Lecture et modification */
 const seanceVide = () => ({ groupes: [], presences: {} });
@@ -96,17 +138,6 @@ function changer(action) {
   enregistrer();
   afficher();
   if (focus && el(focus)) el(focus).focus();
-}
-
-function stock() {
-  const total = new Map();
-  for (const m of donnees.mouvements) {
-    const cle = m.objet.toLowerCase();
-    const ligne = total.get(cle) || { objet: m.objet, quantite: 0 };
-    ligne.quantite += m.type === "depot" ? m.quantite : -m.quantite;
-    total.set(cle, ligne);
-  }
-  return total;
 }
 
 /* Éléments */
@@ -299,10 +330,8 @@ function afficherJoueurs() {
 }
 
 function afficherPlanning() {
-  const dates = [prochaineSeance()];
-  while (dates.length < 8) dates.push(decaler(dates[dates.length - 1], 1));
   el("dates").replaceChildren(
-    ...dates.map((d) => {
+    ...prochainesDates().map((d) => {
       const s = lire(d);
       const presents = Object.values(s.presences).filter((v) => v === "present").length;
       const b = bouton("", "", () => {
@@ -318,65 +347,14 @@ function afficherPlanning() {
   );
 }
 
-function afficherObjets() {
-  const total = [...stock().values()].sort((a, b) => a.objet.localeCompare(b.objet, "fr"));
-  const enStock = total.filter((o) => o.quantite > 0);
-  el("objets-connus").replaceChildren(...total.map((o) => new Option(o.objet)));
-  const garde = el("objet-joueur").value;
-  options(el("objet-joueur"), joueurs.map((j) => [j.nom, j.nom]), garde);
-
-  el("stock").replaceChildren(
-    ...(enStock.length
-      ? enStock.map((o) => {
-          const li = creer("li", o.objet);
-          li.append(creer("strong", o.quantite.toLocaleString("fr-FR")));
-          return li;
-        })
-      : [creer("li", "Rien en stock pour l'instant.", "note")])
-  );
-
-  const mouvements = donnees.mouvements.map((m, i) => ({ m, i })).reverse();
-  el("historique").replaceChildren(
-    ...(mouvements.length
-      ? mouvements.map(({ m, i }) => {
-          const li = document.createElement("li");
-          const jour = m.date.split("-").reverse().join("/");
-          li.append(creer("span", jour + " : " + m.joueur + (m.type === "depot" ? " a déposé " : " a pris ") + m.quantite.toLocaleString("fr-FR") + " × " + m.objet));
-          if (peutModifier()) {
-            li.append(
-              bouton("Supprimer", "Supprimer la ligne : " + m.quantite + " " + m.objet + ", " + m.joueur, () => {
-                if (confirm("Supprimer cette ligne de l'historique ? Le stock sera recalculé.")) changer(() => donnees.mouvements.splice(i, 1));
-              })
-            );
-          }
-          return li;
-        })
-      : [creer("li", "Aucun dépôt ni retrait.", "note")])
-  );
-}
-
-// Le texte vient de Supabase, où seul le responsable peut écrire. La règle de sécurité de la page y bloque tout script.
-let strategieAffichee = null;
-function afficherStrategie() {
-  const texte = typeof prive.strategie === "string" ? prive.strategie : "";
-  if (texte === strategieAffichee) return;
-  strategieAffichee = texte;
-  if (texte) el("strategie").replaceChildren(...new DOMParser().parseFromString(texte, "text/html").body.childNodes);
-  else el("strategie").replaceChildren(creer("p", "Aucune stratégie n'est encore enregistrée.", "note"));
-}
-
 function afficher() {
-  const prochaine = prochaineSeance();
-  el("prochaine").textContent = nomDate(prochaine);
-  el("delai").textContent = delai(prochaine);
-  el("seance").textContent = nomDate(seance) + ", 21 h";
+  afficherRebours();
+  afficherDates();
 
   afficherComposition();
   afficherMap();
-  afficherStrategie();
   afficherJoueurs();
   afficherPlanning();
-  afficherObjets();
   el("regles").textContent = donnees.regles || "Aucune règle n'est encore écrite.";
   if (document.activeElement !== el("regles-texte")) el("regles-texte").value = donnees.regles;
 
@@ -385,7 +363,7 @@ function afficher() {
     b.setAttribute("aria-pressed", String(active));
     el(b.dataset.categorie).hidden = !active || !charge;
   });
-  afficherAcces(["ajout-perso", "ajout-objet", "modif-regles"]);
+  afficherAcces(["ajout-perso", "modif-regles"]);
 }
 
 function choisirCategorie(nom) {
@@ -393,12 +371,22 @@ function choisirCategorie(nom) {
   afficher();
 }
 
+// Le compte à rebours avance seul. Une fois la soirée finie, la page passe à la suivante.
+function actualiserRebours() {
+  const suivante = prochaineSeance();
+  if (cleDate(suivante) === cleDate(prochaine)) return afficherRebours();
+  if (cleDate(seance) === cleDate(prochaine)) seance = suivante;
+  prochaine = suivante;
+  afficher();
+}
+setInterval(actualiserRebours, 15000);
+document.addEventListener("visibilitychange", () => { if (!document.hidden) actualiserRebours(); });
+
 /* Commandes */
+el("seance").addEventListener("change", () => { seance = dateDe(el("seance").value); afficher(); });
 el("categories").addEventListener("click", (e) => {
   if (e.target.dataset.categorie) choisirCategorie(e.target.dataset.categorie);
 });
-el("seance-moins").addEventListener("click", () => { seance = decaler(seance, -1); afficher(); });
-el("seance-plus").addEventListener("click", () => { seance = decaler(seance, 1); afficher(); });
 options(el("choix-role"), ROLES.map((r) => [r, r]), "DPS");
 
 el("ajout-perso").addEventListener("submit", (e) => {
@@ -415,23 +403,6 @@ el("ajout-perso").addEventListener("submit", (e) => {
 el("copier").addEventListener("click", () => {
   const source = donnees.seances[dernierePrecedente()];
   changer(() => (ouvrir().groupes = source.groupes.map((g) => g.map((m) => ({ ...m, confirme: false })))));
-});
-
-el("ajout-objet").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const saisi = el("objet-nom").value.trim();
-  const quantite = Math.floor(Number(el("objet-quantite").value));
-  const type = el("objet-type").value;
-  if (!saisi || !(quantite > 0)) return;
-  const connu = stock().get(saisi.toLowerCase());
-  const disponible = connu ? connu.quantite : 0;
-  if (type === "retrait" && quantite > disponible) {
-    el("message").textContent = "Retrait impossible : il y a " + disponible + " × " + saisi + " en stock.";
-    return;
-  }
-  changer(() => donnees.mouvements.push({ date: cleDate(new Date()), type, objet: connu ? connu.objet : saisi, quantite, joueur: el("objet-joueur").value }));
-  el("objet-nom").value = "";
-  el("objet-quantite").value = 1;
 });
 
 el("modif-regles").addEventListener("submit", (e) => {
@@ -452,5 +423,6 @@ async function chargerJoueurs() {
   }
 }
 
+listeJoueurs = () => joueurs;
 apresChargement = chargerJoueurs;
 demarrer();
