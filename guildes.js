@@ -2,6 +2,8 @@
 const CLE = "airborn-guildes";
 const LIGNE = 2;
 const MAX_PERSOS = 6;
+// Le tank de la chambre a droit à un personnage de plus dans la guilde principale
+const maxPersos = (tank, guilde) => MAX_PERSOS + (tank && guilde === 0 ? 1 : 0);
 
 let donnees = { joueurs: [] };
 
@@ -12,6 +14,7 @@ function verifier(brut) {
       if (!j || typeof j.nom !== "string" || !j.nom.trim() || !Array.isArray(j.persos)) throw new Error("joueur invalide");
       return {
         nom: j.nom.trim().slice(0, 40),
+        ...(j.tank === true ? { tank: true } : {}),
         persos: GUILDES.map((_, g) => (Array.isArray(j.persos[g]) ? j.persos[g].map(String) : [])),
         // Montant payé pour chaque mois, par exemple { "2026-12": 450 }
         paiements: Object.fromEntries(
@@ -40,10 +43,12 @@ const resteDu = (j) => Math.max(0, contribution(j) - montantPaye(j));
 // Case à cocher pour le responsable, simple mention pour les visiteurs
 function afficherPaiement(j, index) {
   const paye = montantPaye(j) > 0;
-  const texte = paye ? "Payé" : "Non payé";
-  if (!peutModifier()) return creer("span", texte, paye ? "paiement paye" : "paiement");
+  const du = contribution(j) > 0;
+  const texte = paye ? "Payé" : du ? "⏳ En attente" : "Rien à payer";
+  const classe = paye ? "paiement paye" : du ? "paiement attente" : "paiement";
+  if (!peutModifier()) return creer("span", texte, classe);
 
-  const label = creer("label", "", paye ? "paiement paye" : "paiement");
+  const label = creer("label", "", classe);
   const coche = document.createElement("input");
   coche.type = "checkbox";
   coche.id = "paiement-" + index;
@@ -116,12 +121,13 @@ function afficher() {
             li.append(creer(trouve(p) ? "mark" : "span", p));
             ul.append(li);
           });
-          const surplus = liste.length - MAX_PERSOS;
+          const max = maxPersos(j.tank, g);
+          const surplus = liste.length - max;
           const etat = creer("div", "", "remplissage");
-          const jauge = creer("span", "", "jauge niveau-" + Math.min(liste.length, MAX_PERSOS));
+          const jauge = creer("span", "", "jauge niveau-" + Math.min(6, Math.max(1, Math.round((liste.length * 6) / max))));
           jauge.setAttribute("aria-hidden", "true");
-          for (let i = 0; i < MAX_PERSOS; i++) jauge.append(creer("i", "", i < liste.length ? "plein" : ""));
-          etat.append(jauge, creer("small", liste.length + " sur " + MAX_PERSOS + (surplus > 0 ? " : " + surplus + " en trop" : ""), surplus > 0 ? "alerte" : ""));
+          for (let i = 0; i < max; i++) jauge.append(creer("i", "", i < liste.length ? "plein" : ""));
+          etat.append(jauge, creer("small", liste.length + "/" + max + (surplus > 0 ? " : " + surplus + " en trop" : ""), surplus > 0 ? "alerte" : ""));
           td.append(etat, ul);
         }
         ligne.append(td);
@@ -183,6 +189,7 @@ function ouvrirFiche(j) {
   el("fiche-titre").textContent = j ? "Modifier " + j.nom : "Ajouter un joueur";
   el("fiche-nom").value = j ? j.nom : "";
   GUILDES.forEach((_, i) => (el("fiche-guilde-" + i).value = j ? j.persos[i].join(" / ") : ""));
+  el("fiche-tank").checked = Boolean(j && j.tank);
   el("fiche-erreur").textContent = "";
   el("fiche-retirer").hidden = !j;
   el("fiche").showModal();
@@ -228,10 +235,11 @@ el("fiche-formulaire").addEventListener("submit", (evenement) => {
     if (pris.has(p.toLowerCase())) return refuser(p + " est déjà inscrit chez " + pris.get(p.toLowerCase()) + ".");
     pris.set(p.toLowerCase(), nom);
   }
-  const pleine = persos.findIndex((liste) => liste.length > MAX_PERSOS);
-  if (pleine !== -1) return refuser(GUILDES[pleine].nom + " : " + persos[pleine].length + " personnages, le maximum est " + MAX_PERSOS + ".");
+  const tank = el("fiche-tank").checked;
+  const pleine = persos.findIndex((liste, g) => liste.length > maxPersos(tank, g));
+  if (pleine !== -1) return refuser(GUILDES[pleine].nom + " : " + persos[pleine].length + " personnages, le maximum est " + maxPersos(tank, pleine) + ".");
 
-  donnees.joueurs = [...autres, { nom, persos, paiements: enCours ? enCours.paiements : {} }].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
+  donnees.joueurs = [...autres, { nom, ...(tank ? { tank } : {}), persos, paiements: enCours ? enCours.paiements : {} }].sort((a, b) => a.nom.localeCompare(b.nom, "fr"));
   el("fiche").close();
   el("message").textContent = nom + " a été enregistré.";
   enregistrer();

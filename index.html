@@ -11,7 +11,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="apple-touch-icon" href="icone-180.png">
   <meta name="apple-mobile-web-app-title" content="NBH">
-  <link rel="stylesheet" href="style.css?v=20">
+  <link rel="stylesheet" href="style.css?v=21">
 </head>
 <body class="verrouille">
   <a class="evitement" href="#contenu">Aller au contenu</a>
@@ -68,7 +68,7 @@
         <option value="nom">Trier par nom</option>
         <option value="contribution">Trier par contribution</option>
         <option value="persos">Trier par nombre de persos</option>
-        <option value="paiement">Non payés d'abord</option>
+        <option value="paiement">En attente d'abord</option>
       </select>
       <div class="barre-actions">
         <button type="button" id="importer-discord">Importer depuis Discord</button>
@@ -98,6 +98,7 @@
         <label for="fiche-nom">Joueur</label>
         <input id="fiche-nom" type="text" maxlength="40" autocomplete="off" required>
         <div id="fiche-guildes"></div>
+        <label class="paiement fiche-tank"><input id="fiche-tank" type="checkbox"> Tank de la chambre (7 personnages dans NewBornHorizon)</label>
         <p id="fiche-aide">Séparez les personnages par / ou , ou ; (6 au maximum par guilde).</p>
         <p class="alerte" id="fiche-erreur" role="alert"></p>
         <div class="fiche-actions">
@@ -129,11 +130,11 @@
     <p>&copy; 2026 Woozeyy Corp</p>
   </footer>
 
-  <script src="airborn-config.js?v=20"></script>
-  <script src="commun.js?v=20"></script>
-  <script src="stockage.js?v=20"></script>
-  <script src="guildes.js?v=20"></script>
-  <script src="import-discord.js?v=20"></script>
-  <script src="appli.js?v=20"></script>
+  <script src="airborn-config.js?v=21"></script>
+  <script src="commun.js?v=21"></script>
+  <script src="stockage.js?v=21"></script>
+  <script src="guildes.js?v=21"></script>
+  <script src="import-discord.js?v=21"></script>
+  <script src="appli.js?v=21"></script>
 </body>
 </html>

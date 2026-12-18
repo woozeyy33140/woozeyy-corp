@@ -131,7 +131,8 @@ function afficherImport() {
         if (ajouts.length && retraits.length) p.append(" ; ");
         if (retraits.length) p.append(creer("span", "retrait de " + retraits.join(", "), "alerte"));
         bloc.append(p);
-        if (liste.length > MAX_PERSOS) bloc.append(creer("p", liste.length + " personnages au lieu de " + MAX_PERSOS + " au maximum.", "alerte"));
+        const max = maxPersos(actuelDe(e).tank, g);
+        if (liste.length > max) bloc.append(creer("p", liste.length + " personnages au lieu de " + max + " au maximum.", "alerte"));
       });
       if (!aChange(e)) bloc.append(creer("p", "Aucun changement pour ce joueur."));
     } else {

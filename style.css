@@ -377,6 +377,10 @@ label.paiement {
   color: #62d896;
 }
 
+.paiement.attente {
+  color: #f7b733;
+}
+
 .suivi .paiement input {
   width: 1.375rem;
   height: 1.375rem;
@@ -537,6 +541,12 @@ label.paiement {
 #fiche-aide {
   margin-top: 0.5rem;
   color: var(--texte-doux);
+}
+
+.fiche .fiche-tank {
+  display: flex;
+  justify-content: flex-start;
+  color: var(--texte);
 }
 
 .fiche-actions {
