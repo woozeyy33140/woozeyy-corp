@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://ffdbtddotkibcufqgemo.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#070b16">
+  <title>NewBornHorizon : personnages et contributions</title>
+  <link rel="icon" href="logo-nbh.jpg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icone-180.png">
+  <meta name="apple-mobile-web-app-title" content="NBH">
+  <link rel="stylesheet" href="style.css?v=19">
+</head>
+<body class="verrouille">
+  <a class="evitement" href="#contenu">Aller au contenu</a>
+
+  <header class="entete">
+    <a class="logo" href="index.html">Wooze<span>yy</span> Corp</a>
+    <nav aria-label="Navigation principale">
+      <a class="actif" href="index.html" aria-current="page">NewBornHorizon</a>
+      <a href="chambre.html">Chambre de Guilde</a>
+    </nav>
+    <button type="button" class="installer" id="installer" hidden>Installer l'appli</button>
+  </header>
+
+  <main class="suivi" id="contenu">
+    <div class="banniere">
+      <img src="logo-nbh.jpg" alt="Logo NBH : un dragon couronné aux yeux bleus" width="640" height="640">
+      <div>
+        <h1>NewBornHorizon</h1>
+        <p class="suivi-intro">Nos trois guildes : NewBornHorizon (la principale), NBH et SPETSNAZ. Chaque joueur peut inscrire 6 personnages par guilde, pour 150 p par mois et par guilde utilisée.</p>
+        <dl class="resume" id="resume">
+          <div><dt>Joueurs</dt><dd id="total-joueurs"></dd></div>
+          <div><dt>Personnages</dt><dd id="total-persos"></dd></div>
+          <div><dt>Contributions par mois</dt><dd id="total-contribution"></dd></div>
+          <div>
+            <dt class="mois-payes">Ont payé
+              <button type="button" id="mois-moins" aria-label="Mois précédent">&larr;</button>
+              <span id="mois" aria-live="polite"></span>
+              <button type="button" id="mois-plus" aria-label="Mois suivant">&rarr;</button>
+            </dt>
+            <dd id="total-payes"></dd>
+          </div>
+        </dl>
+      </div>
+    </div>
+
+    <form class="reglages connexion" id="connexion" hidden>
+      <div>
+        <label for="identifiant">Identifiant</label>
+        <input id="identifiant" type="text" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div>
+        <label for="mot-de-passe">Mot de passe</label>
+        <input id="mot-de-passe" type="password" autocomplete="current-password" required>
+      </div>
+      <button type="submit">Se connecter</button>
+    </form>
+    <button type="button" id="deconnexion" hidden>Se déconnecter</button>
+    <p id="message" role="status"></p>
+
+    <div class="barre">
+      <input id="recherche" type="search" autocomplete="off" placeholder="Joueur ou personnage…" aria-label="Chercher un joueur ou un personnage">
+      <select id="filtre" autocomplete="off" aria-label="Guilde affichée"></select>
+      <select id="tri" autocomplete="off" aria-label="Tri du tableau">
+        <option value="nom">Trier par nom</option>
+        <option value="contribution">Trier par contribution</option>
+        <option value="persos">Trier par nombre de persos</option>
+        <option value="paiement">Non payés d'abord</option>
+      </select>
+      <div class="barre-actions">
+        <button type="button" id="importer-discord">Importer depuis Discord</button>
+        <button class="principal" type="button" id="ajouter">Ajouter un joueur</button>
+      </div>
+    </div>
+
+    <div class="tableau tableau-guildes" id="tableau" tabindex="0" role="region" aria-label="Personnages par joueur et par guilde">
+      <table>
+        <thead id="colonnes"></thead>
+        <tbody id="lignes"></tbody>
+        <tfoot id="totaux"></tfoot>
+      </table>
+    </div>
+    <p id="vide" hidden></p>
+
+    <div class="sauvegarde" id="sauvegarde">
+      <p id="texte-sauvegarde">Les modifications restent dans ce navigateur, sur cet ordinateur. Téléchargez une sauvegarde pour ne pas les perdre ou pour les ouvrir ailleurs.</p>
+      <button type="button" id="exporter">Télécharger une sauvegarde</button>
+      <button type="button" id="importer">Restaurer une sauvegarde</button>
+      <input id="fichier" type="file" accept=".json,application/json" hidden>
+    </div>
+
+    <dialog class="fiche" id="fiche" aria-labelledby="fiche-titre">
+      <form id="fiche-formulaire">
+        <h2 id="fiche-titre"></h2>
+        <label for="fiche-nom">Joueur</label>
+        <input id="fiche-nom" type="text" maxlength="40" autocomplete="off" required>
+        <div id="fiche-guildes"></div>
+        <p id="fiche-aide">Séparez les personnages par / ou , ou ; (6 au maximum par guilde).</p>
+        <p class="alerte" id="fiche-erreur" role="alert"></p>
+        <div class="fiche-actions">
+          <button class="principal" type="submit">Enregistrer</button>
+          <button type="button" id="fiche-annuler">Annuler</button>
+          <button type="button" id="fiche-retirer">Retirer ce joueur</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog class="fiche" id="import-fenetre" aria-labelledby="import-titre">
+      <form id="import-formulaire">
+        <h2 id="import-titre">Importer depuis Discord</h2>
+        <label for="import-texte">Messages copiés</label>
+        <textarea id="import-texte" rows="7" aria-describedby="import-aide" required></textarea>
+        <p id="import-aide">Sélectionnez un ou plusieurs messages dans Discord avec le pseudo de leur auteur, copiez, puis collez ici. Une guilde absente du message ne change pas ; « Guilde 2 = » sans pseudo la vide.</p>
+        <div id="import-apercu" aria-live="polite"></div>
+        <p class="alerte" id="import-erreur" role="alert"></p>
+        <div class="fiche-actions">
+          <button type="submit">Voir les changements</button>
+          <button class="principal" type="button" id="import-appliquer" hidden>Appliquer</button>
+          <button type="button" id="import-fermer">Annuler</button>
+        </div>
+      </form>
+    </dialog>
+  </main>
+
+  <footer class="pied">
+    <p>&copy; 2026 Woozeyy Corp</p>
+  </footer>
+
+  <script src="airborn-config.js?v=19"></script>
+  <script src="commun.js?v=19"></script>
+  <script src="stockage.js?v=19"></script>
+  <script src="guildes.js?v=19"></script>
+  <script src="import-discord.js?v=19"></script>
+  <script src="appli.js?v=19"></script>
+</body>
+</html>
